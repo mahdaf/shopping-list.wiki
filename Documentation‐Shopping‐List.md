@@ -102,4 +102,6 @@ Jest adalah **testing framework** JavaScript dari Facebook, populer di ekosistem
 4. **Code Coverage** – Laporan cakupan otomatis tanpa konfigurasi tambahan.  
 5. **Paralel Execution** – Tes dijalankan di proses terpisah untuk kecepatan maksimum.  
 
+![Kuma](https://upld.zone.id/uploads/zmiks6iq/kuma.webp)
+---
 *Dokumentasi ini mencakup keseluruhan proses pengembangan aplikasi Shopping List, mulai dari setup proyek, coding, hingga deployment dan monitoring.*
