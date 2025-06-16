@@ -343,4 +343,6 @@ width="800"
 </p>
 
 ---
+
+
 *Dokumentasi ini mencakup keseluruhan proses pengembangan aplikasi Shopping List, mulai dari setup proyek, coding, hingga deployment dan monitoring.*
