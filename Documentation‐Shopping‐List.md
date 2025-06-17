@@ -378,6 +378,12 @@ Langkah-langkah untuk melakukan forking adalah sebagai berikut:
 4. Jika tergabung dalam sebuah organisasi, GitHub akan menanyakan di mana ingin membuat fork dari repositori tersebut. Pilih dengan akun pribadi.
 5. GitHub akan secara otomatis membuat salinan repositori tersebut di bawah akun. Setelah selesai, akan diarahkan ke halaman repositori baru (`https://github.com/mahdaf/shopping-list`).
 
+<p align="center">
+  <img src="https://upld.zone.id/uploads/zpiqyebiq/screenshot-2025-06-17-152914.webp" alt="Implementasi Kode React" 
+width="800"
+/>
+</p>
+
 ## 2. Setup CI Pipeline di GitHub Actions
 
 Setelah proses forking, langkah selanjutnya adalah melakukan pengaturan pipeline Continuous Integration (CI) menggunakan GitHub Actions. Pada proyek ini, pendekatan DevOps dimanfaatkan untuk proses build, CI/CD, hingga monitoring aplikasi. Pipeline CI/CD ini memiliki dua alur kerja utama yang diatur oleh GitHub Actions: satu untuk lingkungan staging dan satu lagi untuk lingkungan produksi.
@@ -433,9 +439,20 @@ Antarmuka aplikasi dipecah menjadi beberapa komponen independen dan dapat diguna
 * **Formulir Edit (`EditForm`):** Komponen yang muncul saat pengguna ingin memperbarui detail barang yang sudah ada di dalam daftar.
 * **Daftar Tugas (`TaskList`):** Komponen yang bertanggung jawab untuk menampilkan semua barang yang ada di dalam daftar belanja pengguna.
 * **Pengalih Tema (`ThemeSwitcher`):** Komponen tambahan untuk mengubah tema tampilan aplikasi.
-* **Filter Barang:** Menambahkan fungsi pencarian (search) agar pengguna dapat dengan mudah menyaring dan menemukan barang tertentu dalam daftar belanja mereka.
+* **Pencarian Barang:** Menambahkan fungsi pencarian (search) agar pengguna dapat dengan mudah menyaring dan menemukan barang tertentu dalam daftar belanja mereka.
 * **Upload Foto Barang:** Mengimplementasikan fitur untuk mengunggah gambar pada setiap item belanjaan, membuat tampilan daftar menjadi lebih visual dan informatif bagi pengguna.
+* **Sorting**: Pengguna dapat melakukan sorting pencarian barangnya sesuai dengan keinginannya.
 
+<p align="center">
+  <img src="https://upld.zone.id/uploads/zpiqyebiq/screenshot-2025-06-17-154651.webp" alt="Implementasi Kode React" 
+width="800"
+/>
+</p>
+<p align="center">
+  <img src="https://upld.zone.id/uploads/zpiqyebiq/screenshot-2025-06-17-154614.webp" alt="Implementasi Kode React" 
+width="800"
+/>
+</p>
 ### B. Manajemen State dan Logika Aplikasi
 
 Logika utama dan pengelolaan data (state) aplikasi diatur di dalam komponen React, terutama menggunakan React Hooks.
