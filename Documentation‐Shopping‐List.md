@@ -88,7 +88,7 @@ width="200"
 />
 </p>
 
-Vite merupakan build tool dan server pengembangan (development server). Vite bertanggung jawab untuk menjalankan server lokal saat mengembangkan aplikasi (npm run dev) dan untuk mengoptimalkan serta membundel semua file (JavaScript, CSS, gambar) menjadi versi produksi yang siap di-deploy (npm run build).
+Vite adalah sebuah build tool dan development server yang digunakan untuk pengembangan aplikasi front end modern. Vite bertanggung jawab dalam menjalankan server lokal selama proses pengembangan aplikasi (npm run dev), serta mengoptimalkan dan membundel semua file seperti JavaScript, CSS, dan gambar menjadi versi produksi yang siap untuk di-deploy (npm run build). Kami memilih menggunakan Vite karena proyek ini merupakan hasil forking dari repository publik yang telah menggunakan Vite sebagai tools utama dalam pengembangan front end. Dengan demikian, penggunaan Vite membantu menjaga kompatibilitas dan konsistensi dalam proses pengembangan, serta memanfaatkan keunggulan Vite dalam kecepatan dan efisiensi build.
 
 Implementasi Kode : 
 <p align="center">
