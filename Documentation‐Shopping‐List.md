@@ -632,10 +632,168 @@ Kegiatan maintenance mencakup pencadangan data, pemulihan, dan proses pembaruan 
 
 ---
 
+Tentu, saya mengerti. Mohon maaf atas kesalahpahaman sebelumnya. Maksud Anda adalah agar teks penjelasan untuk setiap blok kode juga disertakan langsung di dalam format Markdown, bukan sebagai teks terpisah.
+
+Berikut adalah format yang benar untuk keseluruhan bagian **"PENJELASAN PIPELINE"** yang menggabungkan blok kode dengan paragraf penjelasannya, siap untuk disalin-tempel ke wiki GitHub Anda.
+
+```markdown
 # PENJELASAN PIPELINE
 
-Pada proyek pipeline CI/CD ini memiliki dua alur kerja utama yang diatur oleh GitHub Actions: satu untuk lingkungan `staging` dan satu lagi untuk lingkungan `produksi` (production). Masing-masing alur kerja ini memiliki pemicu dan serangkaian tugas (job) yang berbeda.
+[cite_start]Pada proyek pipeline CI/CD ini memiliki dua alur kerja utama yang diatur oleh GitHub Actions: satu untuk lingkungan staging dan satu lagi untuk lingkungan produksi (production). [cite: 510, 799] [cite_start]Masing-masing alur kerja ini memiliki pemicu dan serangkaian tugas (job) yang berbeda. [cite: 511, 800]
 
 ## Alur Kerja Staging (staging.yml)
+[cite_start]Alur kerja "Build and Check Code Quality for Staging" merupakan sebuah fondasi krusial dalam siklus pengembangan aplikasi Shopping List ini, yang berfungsi sebagai gerbang kendali mutu otomatis. [cite: 223, 512, 801] [cite_start]Pengertian "gerbang kendali mutu" di sini adalah sebuah sistem yang secara otomatis akan memeriksa setiap perubahan kode yang dikirimkan ke branch staging, sebagaimana didefinisikan oleh pemicu `on: push` dalam file `.github/workflows/staging.yml`. [cite: 224, 513, 802] [cite_start]Fungsi utamanya adalah untuk secara proaktif melindungi integritas branch staging, yang sering kali menjadi cerminan dari versi yang akan dirilis ke produksi. [cite: 225, 514, 803] [cite_start]Dengan kata lain, sebelum sebuah kode bisa menyatu dengan branch ini, ia harus terlebih dahulu membuktikan bahwa ia memenuhi tiga pilar standar utama yaitu kualitas, fungsionalitas, dan konsistensi. [cite: 226, 515, 804] [cite_start]Standar kualitas diverifikasi melalui analisis kode mendalam oleh SonarQube untuk mendeteksi bug dan kerentanan, fungsionalitas dipastikan dengan menjalankan serangkaian pengujian unit otomatis (`npm test`) untuk menjamin tidak ada fitur yang rusak, dan konsistensi dijaga dengan memindai kode menggunakan ESLint untuk memastikan keseragaman gaya penulisan. [cite: 227, 516, 805] [cite_start]Dengan demikian, alur kerja ini secara sistematis mencegah kode yang belum teruji atau tidak standar untuk masuk ke lingkungan pra-produksi, memastikan bahwa branch staging selalu dalam kondisi stabil dan terverifikasi. [cite: 228, 229, 517, 518, 806, 807]
 
-Alur kerja "Build and Check Code Quality for Staging" merupakan sebuah fondasi krusial dalam siklus pengembangan aplikasi Shopping List ini, yang berfungsi sebagai gerbang kendali mutu otomatis. Pengertian "gerbang kendali mutu" di sini adalah sebuah sistem yang secara otomatis akan memeriksa setiap perubahan kode yang dikirimkan ke branch `staging`, sebagaimana didefinisikan oleh pemicu `on: push` dalam file `.github/workflows/staging.yml`. Fungsi utamanya adalah untuk secara proaktif melindungi integritas branch `staging`, yang sering kali menjadi cerminan dari versi yang akan dirilis ke produksi. Dengan kata lain, sebelum sebuah kode bisa menyatu dengan branch ini, ia harus terlebih dahulu membuktikan bahwa ia memenuhi tiga pilar standar utama yaitu kualitas, fungsionalitas, dan konsistensi. Standar kualitas diverifikasi melalui analisis kode mendalam oleh SonarQube untuk mendeteksi bug dan kerentanan, fungsionalitas dipastikan dengan menjalankan serangkaian pengujian unit otomatis (`npm test`) untuk menjamin tidak ada fitur yang rusak, dan konsistensi dijaga dengan memindai kode menggunakan ESLint untuk memastikan keseragaman gaya penulisan. Dengan demikian, alur kerja ini secara sistematis mencegah kode yang belum teruji atau tidak standar untuk masuk ke lingkungan pra-produksi, memastikan bahwa branch `staging` selalu dalam kondisi stabil dan terverifikasi.
+### 1. Pemicu Alur Kerja Staging
+```yaml
+name: Build and Check Code Quality for Staging
+on:
+  push:
+    branches:
+      - staging
+```
+[cite_start]Blok kode ini berfungsi sebagai pemicu utama untuk seluruh alur kerja (pipeline). [cite: 231, 520, 809] [cite_start]Bagian `name` memberikan nama "Build and Check Code Quality for Staging" yang akan muncul di antarmuka GitHub Actions. [cite: 231, 520, 809] [cite_start]Bagian `on` secara spesifik menginstruksikan agar alur kerja ini hanya berjalan ketika ada aktivitas `push` (pengiriman kode baru) ke branch yang bernama `staging`. [cite: 232, 521, 810] [cite_start]Ini memastikan bahwa setiap kode yang masuk ke staging akan secara otomatis melalui proses pengecekan kualitas. [cite: 233, 522, 811]
+
+### 2. Job untuk Analisis Kualitas Kode dengan SonarQube
+```yaml
+jobs:
+  sonarqube:
+    name: SonarQube Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install dependencies
+        run: npm install
+      - name: Run tests and coverage
+        run: npm run test:coverage
+      - name: Run SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+```
+[cite_start]Blok kode ini mendefinisikan sebuah tugas (job) bernama `Sonarqube Analysis` yang bertujuan untuk menganalisis kualitas kode secara mendalam menggunakan SonarQube. [cite: 236, 525, 814] [cite_start]Tugas ini berjalan di lingkungan Ubuntu dan dimulai dengan mengunduh seluruh riwayat kode (`fetch-depth: 0`) agar analisis lebih relevan. [cite: 237, 526, 815] [cite_start]Setelah itu, ia menginstal semua dependensi yang dibutuhkan proyek dengan `npm install`. [cite: 238, 527, 816] [cite_start]Langkah krusial berikutnya adalah menjalankan `npm run test:coverage`, yang tidak hanya mengeksekusi pengujian tetapi juga menghasilkan laporan cakupan kode (coverage report). [cite: 239, 528, 817] [cite_start]Terakhir, action dari SonarSource digunakan untuk memindai kode dan mengirimkan hasil analisis beserta laporan cakupan ke platform SonarQube, menggunakan `SONAR_TOKEN` yang tersimpan aman di GitHub Secrets untuk otentikasi. [cite: 240, 529, 818]
+
+### 3. Job untuk Pemeriksaan Gaya Kode dengan Lint
+```yaml
+  lint:
+    name: Linting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install
+      - name: Run ESLint
+        run: npx eslint . --ext .js,.jsx
+      - name: Run Unit Test
+        run: npm test
+```
+[cite_start]Blok kode ini mendefinisikan tugas `lint` yang berfungsi untuk memastikan kode yang ditulis bersih dan konsisten sesuai standar yang ditetapkan. [cite: 243, 532, 821] [cite_start]Tugas ini juga berjalan di lingkungan Ubuntu, menyiapkan Node.js versi 20 untuk konsistensi lingkungan eksekusi. [cite: 244, 533, 822] [cite_start]Setelah mengunduh kode dan menginstal dependensi, langkah utamanya adalah menjalankan perintah `npx eslint`. [cite: 245, 534, 823] [cite_start]Perintah ini akan memindai semua file JavaScript dan JSX di dalam proyek dan melaporkan setiap baris kode yang tidak sesuai dengan aturan yang telah didefinisikan dalam file `eslint.config.js`, sehingga membantu menjaga kualitas dan keterbacaan kode. [cite: 246, 535, 824]
+
+### 4. Job untuk Pembangunan dan Publikasi Image Docker Staging
+```yaml
+  build-and-push:
+    name: Docker Build and Push
+    runs-on: ubuntu-latest
+    needs: [sonarqube, lint]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+      - name: Login to DockerHub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/shopping-list:staging
+```
+[cite_start]Blok kode ini mendefinisikan tugas `build-and-push`, yang merupakan tahap akhir dari alur kerja untuk staging. [cite: 249, 538, 827] [cite_start]Fungsinya adalah untuk mengemas aplikasi yang telah lolos semua pemeriksaan kualitas ke dalam sebuah Docker image yang siap pakai. [cite: 250, 539, 828] [cite_start]Bagian `needs: [sonarqube, lint]` adalah instruksi kritis yang memastikan tugas ini hanya akan berjalan jika dua tugas sebelumnya, `sonarqube` dan `lint`, telah berhasil diselesaikan, menjadikannya gerbang terakhir sebelum artefak dibuat. [cite: 251, 540, 829] [cite_start]Prosesnya dimulai dengan mengunduh kode, lalu menyiapkan lingkungan Docker Buildx. [cite: 252, 541, 830] [cite_start]Setelah itu, alur kerja akan melakukan login secara aman ke Docker Hub menggunakan kredensial yang disimpan dalam GitHub Secrets. [cite: 253, 542, 831] [cite_start]Langkah finalnya adalah menggunakan `docker/build-push-action` untuk membangun image dari `Dockerfile` di dalam proyek dan mengunggahnya ke Docker Hub dengan tag `staging`, yang secara efektif menciptakan versi aplikasi yang siap untuk di-deploy atau diuji lebih lanjut di lingkungan staging[cite: 254, 543, 832].
+
+## Alur Kerja Produksi (main.yml)
+
+[cite_start]Alur kerja "Build and Deploy" adalah pipeline otomatisasi yang dirancang khusus untuk proses rilis aplikasi Shopping List ke lingkungan produksi. [cite: 255, 544, 833] [cite_start]Berbeda dengan staging yang berfungsi sebagai gerbang kualitas, alur kerja ini berfungsi sebagai jembatan akhir antara kode yang telah terverifikasi dan pengguna akhir. [cite: 256, 545, 834] [cite_start]Pemicunya adalah aksi `push` ke branch `main`, yang merupakan sinyal bahwa sebuah versi baru telah siap untuk diluncurkan. [cite: 257, 546, 835] [cite_start]Fungsi utamanya adalah untuk mengotomatiskan seluruh proses deployment secara aman dan konsisten, dimulai dari pembuatan paket aplikasi hingga menjalankannya di server produksi. [cite: 258, 547, 836] [cite_start]Proses ini terbagi menjadi dua tahap berurutan: pertama, tugas `build-and-push` akan membuat sebuah Docker image yang spesifik untuk produksi. [cite: 259, 548, 837] [cite_start]Selama proses ini, kredensial dan variabel lingkungan yang sensitif seperti kunci API Firebase disuntikkan secara aman melalui `build-args` dari GitHub Secrets, dan image yang dihasilkan diberi tag `production`. [cite: 260, 549, 838] [cite_start]Setelah image produksi berhasil dibuat dan diunggah ke Docker Hub, tugas kedua yaitu `deploy-production` akan berjalan. [cite: 261, 550, 839] [cite_start]Tugas ini akan terhubung ke server produksi melalui SSH, lalu secara sistematis menarik image baru, menghentikan dan menghapus kontainer aplikasi yang lama, dan terakhir menjalankan kontainer baru. [cite: 262, 551, 840] [cite_start]Dengan demikian, alur kerja ini memastikan proses rilis yang cepat, andal, dan minim kesalahan manusia, mengubah penggabungan kode ke branch `main` menjadi langkah final untuk mengirimkan pembaruan kepada pengguna. [cite: 263, 552, 841]
+
+### 1. Pemicu Alur Kerja Produksi
+```yaml
+name: Build and Deploy
+on:
+  push:
+    branches:
+      - main
+```
+[cite_start]Blok kode ini merupakan bagian inisiasi yang mendefinisikan identitas dan pemicu untuk alur kerja produksi aplikasi Shopping List. [cite: 265, 554, 843] [cite_start]Atribut `name` memberinya label nama "Build and Deploy", yang secara jelas mengkomunikasikan fungsinya di antarmuka GitHub Actions. [cite: 265, 554, 843] [cite_start]Bagian terpenting adalah `on`, yang menetapkan kondisi kapan alur kerja ini akan dijalankan. [cite: 266, 555, 844] [cite_start]Secara spesifik, `push: branches: - main` menginstruksikan bahwa pipeline ini akan terpicu secara otomatis hanya ketika ada aktivitas `push`, seperti penggabungan (merge) kode baru, ke branch `main`. [cite: 267, 556, 845] [cite_start]Ini adalah praktik fundamental dalam CI/CD yang menandakan bahwa branch `main` adalah sumber kebenaran (source of truth) untuk versi produksi, dan setiap pembaruan padanya secara otomatis memulai proses untuk membangun dan merilis aplikasi ke pengguna akhir. [cite: 268, 557, 846]
+
+### 2. Tahap Persiapan dan Otentikasi Build Produksi
+```yaml
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+```
+[cite_start]Blok kode ini mendefinisikan tugas (job) pertama dalam alur kerja produksi, yaitu `build-and-push`, yang berfungsi untuk mempersiapkan dan mengotentikasi lingkungan sebelum proses pembuatan Docker image `.github/workflows/main.yml`. [cite: 271, 560, 849] [cite_start]Tugas ini dieksekusi di mesin virtual Ubuntu dan diawali dengan langkah `Checkout code` untuk mengunduh kode sumber terbaru dari branch `main`. [cite: 272, 561, 850] [cite_start]Setelah kode tersedia, langkah `Set up Docker Buildx` menyiapkan engine Docker dengan fungsionalitas tambahan untuk proses build yang lebih efisien. [cite: 273, 562, 851] [cite_start]Langkah krusial berikutnya adalah `Login to Docker Hub`, di mana alur kerja secara aman melakukan otentikasi ke registri Docker Hub menggunakan nama pengguna dan kata sandi yang disimpan sebagai rahasia (secrets) di GitHub `.github/workflows/main.yml`. [cite: 274, 563, 852] [cite_start]Proses ini memastikan bahwa setelah image selesai dibuat, pipeline memiliki izin yang diperlukan untuk mengunggahnya ke repositori Docker Hub yang dituju. [cite: 275, 564, 853]
+
+### 3. Tahap Pembangunan dan Publikasi Image Docker Produksi
+```yaml
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/shopping-list:${{ github.ref_name == 'main' && 'production' || 'staging' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            VITE_FIREBASE_API_KEY=${{ secrets.VITE_FIREBASE_API_KEY }}
+            VITE_FIREBASE_AUTH_DOMAIN=${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+            VITE_FIREBASE_PROJECT_ID=${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+            VITE_FIREBASE_STORAGE_BUCKET=${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+            VITE_FIREBASE_MESSAGING_SENDER_ID=${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+            VITE_FIREBASE_APP_ID=${{ secrets.VITE_FIREBASE_APP_ID }}
+            VITE_FIREBASE_MEASUREMENT_ID=${{ secrets.VITE_FIREBASE_MEASUREMENT_ID }}
+```
+[cite_start]Blok kode ini adalah inti dari tugas `build-and-push`, di mana ia secara langsung bertanggung jawab untuk membangun dan mempublikasikan Docker image. [cite: 278, 567, 856] [cite_start]Langkah ini menggunakan action `docker/build-push-action` yang sangat kuat, yang dikonfigurasi dengan beberapa parameter penting. [cite: 279, 568, 857] [cite_start]`context: .` memberi tahu Docker untuk menggunakan direktori saat ini sebagai konteks build, dan `push: true` menginstruksikannya untuk langsung mengunggah image ke Docker Hub setelah berhasil dibuat `.github/workflows/main.yml`. [cite: 280, 569, 858] [cite_start]Bagian `tags` secara dinamis memberi nama pada image sebagai `.../shopping-list:production` karena alur kerja ini berjalan pada branch `main`. [cite: 281, 570, 859] [cite_start]Penggunaan `cache-from` dan `cache-to` adalah sebuah optimisasi yang cerdas, di mana ia memanfaatkan cache dari GitHub Actions untuk menyimpan lapisan-lapisan image agar proses build di masa mendatang bisa berjalan lebih cepat. [cite: 282, 571, 860] [cite_start]Fungsi yang paling krusial di sini adalah `build-args`, yang secara aman menyuntikkan semua kredensial Firebase (seperti `VITE_FIREBASE_API_KEY`) ke dalam aplikasi pada saat proses build. [cite: 283, 572, 861] [cite_start]Nilai-nilai ini diambil dari GitHub Secrets, sebuah praktik keamanan yang sangat baik karena mencegah kredensial sensitif terekspos langsung di dalam kode sumber `.github/workflows/main.yml`. [cite: 284, 573, 862]
+
+### 4. Tugas Deployment Aplikasi ke Server Produksi
+```yaml
+  deploy-production:
+    needs: build-and-push
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Production
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PRODUCTION_HOST }}
+          username: ${{ secrets.PRODUCTION_USERNAME }}
+          password: ${{ secrets.PRODUCTION_PASSWORD }}
+          port: 22
+          script: |
+            docker pull ${{ secrets.DOCKER_USERNAME }}/shopping-list:production
+            docker stop shopping-list || true
+            docker rm shopping-list || true
+            docker run -d --name shopping-list -p 8080:8080 ${{ secrets.DOCKER_USERNAME }}/shopping-list:production
+```
+[cite_start]Blok kode ini mendefinisikan tugas `deploy-production`, yang merupakan langkah final dan paling krusial dalam alur kerja untuk merilis aplikasi ke server yang dapat diakses oleh pengguna. [cite: 286, 575, 864] [cite_start]Tugas ini memiliki dua kondisi penting: `needs: build-and-push` memastikan bahwa proses deployment hanya akan dimulai setelah Docker image produksi berhasil dibuat, dan `if: github.ref_name == 'main'` berfungsi sebagai pengaman untuk menjamin bahwa deployment hanya terjadi jika ada perubahan pada branch `main` `.github/workflows/main.yml`. [cite: 287, 576, 865] [cite_start]Fungsi utamanya adalah menggunakan action `appleboy/ssh-action` untuk membuka koneksi SSH yang aman ke server produksi, menggunakan kredensial (seperti host, username, dan password) yang disimpan dengan aman di GitHub Secrets. [cite: 288, 577, 866] [cite_start]Setelah terhubung, serangkaian perintah di dalam `script` dieksekusi secara berurutan di server: pertama, ia mengunduh (pull) image `production` terbaru dari Docker Hub, kemudian menghentikan dan menghapus kontainer lama yang bernama `shopping-list`, dan terakhir menjalankan kontainer baru dari image yang telah diperbarui, memastikan versi aplikasi terbaru berjalan dan dapat diakses oleh pengguna `.github/workflows/main.yml`. [cite: 289, 578, 867]
+```
