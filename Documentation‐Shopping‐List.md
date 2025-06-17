@@ -636,7 +636,7 @@ Tentu, saya mengerti. Mohon maaf atas kesalahpahaman sebelumnya. Maksud Anda ada
 
 Berikut adalah format yang benar untuk keseluruhan bagian **"PENJELASAN PIPELINE"** yang menggabungkan blok kode dengan paragraf penjelasannya, siap untuk disalin-tempel ke wiki GitHub Anda.
 
-```markdown
+
 # PENJELASAN PIPELINE
 
 [cite_start]Pada proyek pipeline CI/CD ini memiliki dua alur kerja utama yang diatur oleh GitHub Actions: satu untuk lingkungan staging dan satu lagi untuk lingkungan produksi (production). [cite: 510, 799] [cite_start]Masing-masing alur kerja ini memiliki pemicu dan serangkaian tugas (job) yang berbeda. [cite: 511, 800]
