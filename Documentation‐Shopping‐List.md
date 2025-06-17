@@ -619,11 +619,6 @@ Kegiatan maintenance mencakup pencadangan data, pemulihan, dan proses pembaruan 
 
 ---
 
-Tentu, saya mengerti. Mohon maaf atas kesalahpahaman sebelumnya. Maksud Anda adalah agar teks penjelasan untuk setiap blok kode juga disertakan langsung di dalam format Markdown, bukan sebagai teks terpisah.
-
-Berikut adalah format yang benar untuk keseluruhan bagian **"PENJELASAN PIPELINE"** yang menggabungkan blok kode dengan paragraf penjelasannya, siap untuk disalin-tempel ke wiki GitHub Anda.
-
-
 # PENJELASAN PIPELINE
 
 Pada proyek pipeline CI/CD ini memiliki dua alur kerja utama yang diatur oleh GitHub Actions: satu untuk lingkungan `staging` dan satu lagi untuk lingkungan `produksi` (production). Masing-masing alur kerja ini memiliki pemicu dan serangkaian tugas (job) yang berbeda.
