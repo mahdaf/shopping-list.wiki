@@ -650,10 +650,12 @@ on:
   push:
     branches:
       - staging
+```
 
 Blok kode ini berfungsi sebagai pemicu utama untuk seluruh alur kerja (pipeline). Bagian `name` memberikan nama "Build and Check Code Quality for Staging" yang akan muncul di antarmuka GitHub Actions. Bagian `on` secara spesifik menginstruksikan agar alur kerja ini hanya berjalan ketika ada aktivitas `push` (pengiriman kode baru) ke branch yang bernama `staging`. Ini memastikan bahwa setiap kode yang masuk ke staging akan secara otomatis melalui proses pengecekan kualitas.
 
 ### 2. Job untuk Analisis Kualitas Kode dengan SonarQube
+
 ```yaml
 jobs:
   sonarqube:
