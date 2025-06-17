@@ -20,7 +20,8 @@ Pada proyek ini, kami menggunakan pendekatan **DevOps** untuk proses build (CI/C
 ## Tools dan Software
 
 ### 1. Frontend
-- **React.js**  
+- **React.js**
+- **Vite**  
 - **VS Code** (Code Editor)
 
 ### 2. Build & Testing (CI/CD)
@@ -73,6 +74,31 @@ width="800"
 
 <p align="center">
   <img src="https://upld.zone.id/uploads/zmikf1iq/run-lokal-2.webp" alt="Run Lokal 2" 
+width="800"
+/>
+</p>
+
+---
+
+## Tentang Vite
+
+<p align="center">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Vitejs-logo.svg/1200px-Vitejs-logo.svg.png" alt="Logo Vite" 
+width="200"
+/>
+</p>
+
+Vite merupakan build tool dan server pengembangan (development server). Vite bertanggung jawab untuk menjalankan server lokal saat mengembangkan aplikasi (npm run dev) dan untuk mengoptimalkan serta membundel semua file (JavaScript, CSS, gambar) menjadi versi produksi yang siap di-deploy (npm run build).
+
+Implementasi Kode : 
+<p align="center">
+  <img src="https://upld.zone.id/uploads/zmikf1iq/screenshot-2025-06-17-211340.webp" alt="Implementasi Kode Vite" 
+width="800"
+/>
+</p>
+
+<p align="center">
+  <img src="https://upld.zone.id/uploads/zmikf1iq/screenshot-2025-06-17-211416.webp" alt="Run Code Vite" 
 width="800"
 />
 </p>
