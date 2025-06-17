@@ -537,14 +537,6 @@ Langkah ini mencakup seluruh proses persiapan server di VPS Niagahoster, mulai d
     ```
     **PENTING:** Setelah menjalankan perintah ini, sesi SSH harus ditutup dan dibuka kembali agar perubahan keanggotaan grup dapat diterapkan sepenuhnya.
 
-* **F. Konfigurasi Firewall**
-    Langkah terakhir yang wajib dilakukan adalah membuka port yang akan digunakan oleh aplikasi. Alur kerja CD akan menjalankan kontainer dengan `-p 8080:8080`, yang berarti port 8080 di VPS harus dapat diakses dari luar. Buka port 8080 pada firewall UFW:
-    ```bash
-    sudo ufw allow 8080/tcp
-    sudo ufw reload
-    ```
-    Setelah semua langkah ini selesai, VPS Niagahoster akan sepenuhnya siap untuk menerima deployment otomatis dari alur kerja GitHub Actions.
-
 ### Langkah 3: Proses Eksekusi Alur Kerja dan Verifikasi Deployment
 
 Setelah Langkah 1 (Konfigurasi GitHub) dan Langkah 2 (Konfigurasi VPS) selesai, sistem CI/CD kini sepenuhnya siap. Langkah ini menguraikan proses otomatis yang terjadi setiap kali ada pembaruan pada branch `main` dan bagaimana cara memverifikasi hasilnya.
