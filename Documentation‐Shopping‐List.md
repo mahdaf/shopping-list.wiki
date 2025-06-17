@@ -12,11 +12,6 @@ Pada proyek ini, kami menggunakan pendekatan **DevOps** untuk proses build (CI/C
 
 ---
 
-## Link Repository
-[GitHub – mahdaf/shopping-list](https://github.com/mahdaf/shopping-list)
-
----
-
 ## Tools dan Software
 
 ### 1. Frontend
