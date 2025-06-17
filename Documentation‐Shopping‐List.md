@@ -493,8 +493,149 @@ Ini digunakan oleh `appleboy/ssh-action` untuk masuk ke server Niagahoster.
 
 Langkah ini mencakup seluruh proses persiapan server di VPS Niagahoster, mulai dari pembaruan sistem, instalasi Docker sesuai skrip yang diberikan, hingga konfigurasi izin dan firewall yang krusial agar GitHub Actions dapat melakukan deployment.
 
-**A. Pembaruan Sistem dan Instalasi Prasyarat**
-Langkah pertama adalah memastikan sistem operasi VPS dalam kondisi terbaru dan memiliki paket-paket yang dibutuhkan untuk menambahkan repositori Docker. Setelah masuk ke VPS melalui SSH, jalankan perintah berikut:
-```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y apt-transport-https ca-certificates curl software-properties-common
+* **A. Pembaruan Sistem dan Instalasi Prasyarat**
+    Langkah pertama adalah memastikan sistem operasi VPS dalam kondisi terbaru dan memiliki paket-paket yang dibutuhkan untuk menambahkan repositori Docker. Setelah masuk ke VPS melalui SSH, jalankan perintah berikut:
+    ```bash
+    sudo apt update && sudo apt upgrade -y
+    sudo apt install -y apt-transport-https ca-certificates curl software-properties-common
+    ```
+    Perintah ini akan memperbarui semua paket di server dan menginstal beberapa utilitas yang diperlukan untuk mengelola sumber perangkat lunak melalui HTTPS.
+
+* **B. Menambahkan Repository Resmi Docker**
+    Selanjutnya, GPG key resmi Docker perlu ditambahkan untuk verifikasi dan repositorinya didaftarkan ke dalam sistem. Ini memastikan versi Docker yang didapat adalah yang aman dan stabil. Jalankan perintah berikut di terminal VPS:
+    ```bash
+    curl -fsSL [https://download.docker.com/linux/ubuntu/gpg](https://download.docker.com/linux/ubuntu/gpg) | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+    ```
+    ```bash
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] [https://download.docker.com/linux/ubuntu](https://download.docker.com/linux/ubuntu) $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+    ```
+
+* **C. Instalasi Docker Engine**
+    Setelah repositori ditambahkan, daftar paket perlu diperbarui lagi untuk kemudian menginstal Docker Engine. Jalankan perintah berikut:
+    ```bash
+    sudo apt update
+    sudo apt install -y docker-ce docker-ce-cli containerd.io
+    ```
+
+* **D. Mengaktifkan dan Menjalankan Layanan Docker**
+    Setelah instalasi selesai, layanan Docker perlu dipastikan berjalan dan akan otomatis aktif setiap kali VPS dinyalakan ulang. Jalankan perintah untuk mengaktifkan dan memulai Docker:
+    ```bash
+    sudo systemctl enable docker
+    sudo systemctl start docker
+    ```
+    Verifikasi bahwa Docker sudah berjalan dengan baik dapat dilakukan menggunakan perintah:
+    ```bash
+    sudo systemctl status docker
+    ```
+    Pastikan statusnya menunjukkan `active (running)`.
+
+* **E. Memberikan Izin Docker kepada Pengguna**
+    Skrip GitHub Actions akan menjalankan perintah `docker` tanpa `sudo`. Oleh karena itu, pengguna yang ditentukan untuk login SSH di GitHub Actions (`${{ secrets.PRODUCTION_USERNAME }}`) harus ditambahkan ke grup `docker`. Variabel `$USER` perlu disesuaikan dengan username yang dimasukkan ke dalam secret `PRODUCTION_USERNAME` di GitHub.
+    ```bash
+    # Ganti $USER jika username di GitHub Secret berbeda dengan user yang sedang login
+    sudo usermod -aG docker $USER
+    ```
+    **PENTING:** Setelah menjalankan perintah ini, sesi SSH harus ditutup dan dibuka kembali agar perubahan keanggotaan grup dapat diterapkan sepenuhnya.
+
+* **F. Konfigurasi Firewall**
+    Langkah terakhir yang wajib dilakukan adalah membuka port yang akan digunakan oleh aplikasi. Alur kerja CD akan menjalankan kontainer dengan `-p 8080:8080`, yang berarti port 8080 di VPS harus dapat diakses dari luar. Buka port 8080 pada firewall UFW:
+    ```bash
+    sudo ufw allow 8080/tcp
+    sudo ufw reload
+    ```
+    Setelah semua langkah ini selesai, VPS Niagahoster akan sepenuhnya siap untuk menerima deployment otomatis dari alur kerja GitHub Actions.
+
+### Langkah 3: Proses Eksekusi Alur Kerja dan Verifikasi Deployment
+
+Setelah Langkah 1 (Konfigurasi GitHub) dan Langkah 2 (Konfigurasi VPS) selesai, sistem CI/CD kini sepenuhnya siap. Langkah ini menguraikan proses otomatis yang terjadi setiap kali ada pembaruan pada branch `main` dan bagaimana cara memverifikasi hasilnya.
+
+* **A. Pemicuan Alur Kerja Otomatis**
+    Proses dimulai ketika ada commit baru yang dikirim (push) ke branch `main`. Sesuai konfigurasi `on: push: branches: main`, GitHub Actions akan secara otomatis mendeteksi perubahan ini dan memulai eksekusi alur kerja "Build and Deploy".
+
+* **B. Eksekusi Tugas `build-and-push`**
+    Tugas pertama yang dijalankan oleh GitHub Actions adalah `build-and-push`. Dalam tugas ini, mesin virtual Ubuntu akan disiapkan untuk:
+    1.  Mengunduh kode sumber terbaru dari branch `main`.
+    2.  Melakukan otentikasi ke Docker Hub menggunakan kredensial yang tersimpan di GitHub Secrets.
+    3.  Membangun Docker image dari `Dockerfile` proyek. Selama proses ini, semua kunci API dan konfigurasi Firebase disuntikkan secara aman sebagai `build-args`.
+    4.  Memberi tag pada image yang berhasil dibuat sebagai `production` dan mengunggahnya ke repositori Docker Hub.
+
+* **C. Eksekusi Tugas `deploy-production`**
+    Setelah tugas `build-and-push` berhasil, tugas `deploy-production` akan dimulai. Kondisi `needs: build-and-push` dan `if: github.ref_name == 'main'` memastikan tugas ini hanya berjalan pada waktu yang tepat. Prosesnya adalah sebagai berikut:
+    1.  **Koneksi ke VPS:** GitHub Actions menggunakan `appleboy/ssh-action` untuk membuka koneksi SSH yang aman ke VPS Niagahoster menggunakan host, username, dan password dari GitHub Secrets.
+    2.  **Eksekusi Skrip Deployment:** Serangkaian perintah dieksekusi secara berurutan di dalam terminal VPS:
+        * `docker pull ...` Server VPS mengunduh image `shopping-list:production` yang baru saja diunggah ke Docker Hub.
+        * `docker stop shopping-list`: Kontainer aplikasi versi lama yang sedang berjalan akan dihentikan.
+        * `docker rm shopping-list`: Kontainer lama yang sudah berhenti akan dihapus untuk memberikan jalan bagi versi baru.
+        * `docker run ...`: Kontainer baru dijalankan dari image yang baru diunduh. Aplikasi akan berjalan di latar belakang (`-d`) dengan nama `shopping-list` dan dapat diakses melalui port 8080 (`-p 8080:8080`).
+
+* **D. Verifikasi Akhir**
+    Setelah alur kerja di GitHub Actions menunjukkan bahwa semua tugas telah selesai dengan sukses (berwarna hijau), verifikasi akhir dapat dilakukan.
+    1.  **Verifikasi di VPS:** Masuk ke VPS melalui SSH dan jalankan perintah `docker ps`. Hasilnya harus menunjukkan kontainer dengan nama `shopping-list` dalam status `Up`, yang menandakan aplikasi baru sedang berjalan.
+    2.  **Verifikasi di Browser:** Buka peramban web dan akses alamat `http://<IP_VPS>:8080`. Halaman yang ditampilkan seharusnya adalah versi terbaru dari aplikasi Shopping List.
+
+## 5. Monitoring dan Maintenance
+
+Setelah aplikasi berhasil di-deploy, langkah selanjutnya adalah memastikan aplikasi berjalan dengan andal dan dapat dipelihara dengan baik. Proses ini dibagi menjadi dua kegiatan utama: monitoring aktif untuk memantau kesehatan aplikasi, dan maintenance untuk pemeliharaan serta pembaruan.
+
+### A. Monitoring
+
+Monitoring dilakukan secara proaktif menggunakan Uptime Kuma dan panel kontrol dari penyedia VPS untuk memantau ketersediaan aplikasi dan kesehatan server. Untuk memantau ketersediaan aplikasi, Uptime Kuma diinstal dan dikonfigurasi pada server VPS. Proses ini melibatkan login ke server, menjalankan kontainer Docker, dan mengatur notifikasi ke Telegram.
+
+1.  **Konfigurasi Monitoring Uptime dengan Uptime Kuma**
+    Aplikasi monitoring self-hosted, Uptime Kuma, dijalankan di server untuk memantau ketersediaan (uptime) dan waktu respons aplikasi secara terus-menerus. Sebuah monitor diatur untuk melakukan pemeriksaan HTTP ke alamat aplikasi secara berkala (misalnya setiap 60 detik). Hasilnya ditampilkan dalam dasbor real-time yang menyajikan data historis dan metrik seperti waktu respons rata-rata dan persentase uptime.
+    * **Instalasi Uptime Kuma di VPS**
+        Langkah pertama adalah menginstal Uptime Kuma menggunakan Docker, yang memastikan proses instalasi yang bersih dan terisolasi.
+        * a. **Login ke Server VPS:** Hubungkan ke server VPS menggunakan SSH (Secure Shell). Perintah yang digunakan umumnya adalah `ssh username@ip_address_server`.
+        * b. **Jalankan Kontainer Docker:** Setelah berhasil login, jalankan perintah berikut untuk mengunduh dan memulai kontainer Uptime Kuma:
+            ```bash
+            docker run -d --restart=always -p 3001:3001 -v uptime-kuma:/app/data --name uptime-kuma louislam/uptime-kuma:1
+            ```
+        * c. Perintah ini akan menjalankan Uptime Kuma di latar belakang, memastikannya selalu aktif, dan membuat dasbornya dapat diakses melalui port 3001. Data konfigurasi akan tersimpan secara persisten di dalam volume Docker bernama `uptime-kuma`.
+
+2.  **Pengaturan Notifikasi Gangguan**
+    Uptime Kuma dikonfigurasi untuk mengirimkan notifikasi secara otomatis saat terdeteksi adanya gangguan atau downtime. Berdasarkan dokumentasi, notifikasi ini dikirimkan melalui bot Telegram, sehingga tim pengembang dapat segera mengambil tindakan yang diperlukan untuk mengatasi masalah.
+    * **Konfigurasi Notifikasi Telegram**
+        Agar tim dapat menerima notifikasi secara real-time saat terjadi gangguan, Uptime Kuma perlu dihubungkan dengan bot Telegram.
+        * **Buat Bot Telegram:**
+            * a. Buka aplikasi Telegram dan cari akun bernama `@BotFather`.
+            * b. Mulai percakapan dan kirim perintah `/newbot`.
+            * c. Ikuti instruksi untuk memberikan nama dan username untuk bot baru Anda.
+            * d. Setelah selesai, BotFather akan memberikan sebuah Token API HΤΤΡ. Salin dan simpan token ini dengan aman.
+        * **Dapatkan Chat ID:**
+            * a. Cari bot baru yang telah Anda buat di Telegram dan kirimkan pesan apa pun kepadanya.
+            * b. Buat sebuah grup baru di Telegram dan tambahkan bot tersebut sebagai anggota.
+            * c. Cari bot bernama `@GetMyID_bot` atau sejenisnya, tambahkan ke grup, dan bot tersebut akan menampilkan Chat ID dari grup Anda. Salin ID ini.
+        * **Hubungkan ke Uptime Kuma:**
+            * a. Buka dasbor Uptime Kuma melalui peramban (`http://<ip_address_server>:3001`).
+            * b. Navigasi ke `Settings` > `Notifications`.
+            * c. Klik `Setup Notification` dan pilih `Telegram` sebagai tipe notifikasi.
+            * d. Isi formulir dengan informasi berikut:
+                * i. **Friendly Name:** Beri nama untuk notifikasi ini (misalnya, "Notif Tim DevOps").
+                * ii. **Bot Token:** Masukkan Token API HTTP yang didapat dari BotFather.
+                * iii. **Chat ID:** Masukkan Chat ID dari grup atau personal chat Anda.
+            * e. Klik `Test` untuk memastikan konfigurasi sudah benar, lalu klik `Save`.
+
+3.  **Pemantauan Kesehatan Server VPS**
+    Selain monitoring aplikasi, kesehatan server juga dipantau langsung melalui panel manajemen VPS Niagahoster. Metrik-metrik dasar seperti penggunaan CPU, penggunaan memori (RAM), dan penggunaan penyimpanan (disk) dipantau dari dasbor ini untuk memastikan server berjalan dalam kondisi optimal.
+
+### B. Maintenance
+
+Kegiatan maintenance mencakup pencadangan data, pemulihan, dan proses pembaruan aplikasi yang dilakukan secara terstruktur.
+1.  **Pencadangan dan Pemulihan Server**
+    Untuk mengantisipasi kegagalan, penyedia VPS Niagahoster menyediakan fitur backup mingguan otomatis dan kemampuan untuk mengambil snapshot secara real-time. Fitur ini sangat penting untuk pemulihan data dan konfigurasi server jika terjadi masalah.
+2.  **Pembaruan Aplikasi Melalui Pipeline CI/CD**
+    Proses pembaruan atau perilisan versi baru aplikasi dilakukan secara otomatis melalui alur kerja produksi (`main.yml`). Ketika ada pembaruan kode yang digabungkan ke branch `main`, alur kerja ini akan secara otomatis:
+    * Membangun image Docker baru yang berisi versi aplikasi terkini.
+    * Terhubung ke server produksi melalui SSH.
+    * Menghentikan dan menghapus kontainer aplikasi yang lama.
+    * Menjalankan kontainer baru dari image yang telah diperbarui. Proses otomatis ini memastikan bahwa pembaruan aplikasi dapat dilakukan dengan cepat, konsisten, dan minim kesalahan.
+
+---
+
+# PENJELASAN PIPELINE
+
+Pada proyek pipeline CI/CD ini memiliki dua alur kerja utama yang diatur oleh GitHub Actions: satu untuk lingkungan `staging` dan satu lagi untuk lingkungan `produksi` (production). Masing-masing alur kerja ini memiliki pemicu dan serangkaian tugas (job) yang berbeda.
+
+## Alur Kerja Staging (staging.yml)
+
+Alur kerja "Build and Check Code Quality for Staging" merupakan sebuah fondasi krusial dalam siklus pengembangan aplikasi Shopping List ini, yang berfungsi sebagai gerbang kendali mutu otomatis. Pengertian "gerbang kendali mutu" di sini adalah sebuah sistem yang secara otomatis akan memeriksa setiap perubahan kode yang dikirimkan ke branch `staging`, sebagaimana didefinisikan oleh pemicu `on: push` dalam file `.github/workflows/staging.yml`. Fungsi utamanya adalah untuk secara proaktif melindungi integritas branch `staging`, yang sering kali menjadi cerminan dari versi yang akan dirilis ke produksi. Dengan kata lain, sebelum sebuah kode bisa menyatu dengan branch ini, ia harus terlebih dahulu membuktikan bahwa ia memenuhi tiga pilar standar utama yaitu kualitas, fungsionalitas, dan konsistensi. Standar kualitas diverifikasi melalui analisis kode mendalam oleh SonarQube untuk mendeteksi bug dan kerentanan, fungsionalitas dipastikan dengan menjalankan serangkaian pengujian unit otomatis (`npm test`) untuk menjamin tidak ada fitur yang rusak, dan konsistensi dijaga dengan memindai kode menggunakan ESLint untuk memastikan keseragaman gaya penulisan. Dengan demikian, alur kerja ini secara sistematis mencegah kode yang belum teruji atau tidak standar untuk masuk ke lingkungan pra-produksi, memastikan bahwa branch `staging` selalu dalam kondisi stabil dan terverifikasi.
